@@ -1,0 +1,137 @@
+(function() {
+    const path = window.location.pathname
+    const isFilesApp = path.includes('/apps/files')
+    const isPublicShare = path.includes('/s/')
+
+    if (!isFilesApp && !isPublicShare) {
+        return
+    }
+
+    const container = document.createElement('div')
+    container.id = 'eventupload-widget'
+    container.style.position = 'fixed'
+    container.style.bottom = '20px'
+    container.style.zIndex = '9999'
+    container.style.background = '#fff'
+    container.style.border = '1px solid #ccc'
+    container.style.borderRadius = '8px'
+    container.style.padding = '12px'
+    container.style.boxShadow = '0 2px 8px rgba(0,0,0,0.2)'
+    container.style.fontFamily = 'sans-serif'
+
+    function positionWidget() {
+        if (isPublicShare) {
+            container.style.left = '20px'
+            return
+        }
+        const nav = document.querySelector('#app-navigation') || document.querySelector('.app-navigation')
+        const navWidth = nav ? nav.getBoundingClientRect().width : 300
+        container.style.left = `${navWidth + 20}px`
+    }
+
+    positionWidget()
+    window.addEventListener('resize', positionWidget)
+
+    const fileInput = document.createElement('input')
+    fileInput.type = 'file'
+    fileInput.accept = 'image/*,video/*'
+    fileInput.multiple = true
+    fileInput.style.display = 'none'
+
+    const uploadBtn = document.createElement('button')
+    uploadBtn.textContent = 'Fotos hochladen'
+    uploadBtn.onclick = () => fileInput.click()
+
+    const statusText = document.createElement('div')
+    statusText.style.marginTop = '8px'
+    statusText.style.fontSize = '13px'
+    statusText.style.color = '#000'
+
+    function getShareToken() {
+        const match = window.location.pathname.match(/\/s\/([a-zA-Z0-9]+)/)
+        return match ? match[1] : null
+    }
+
+    function getLoggedInContext() {
+        if (!isFilesApp) return null
+        try {
+            const uid = OC.getCurrentUser().uid
+            const params = new URLSearchParams(window.location.search)
+            const dir = params.get('dir') || '/'
+            return { uid, dir }
+        } catch (e) {
+            return null
+        }
+    }
+
+    fileInput.onchange = async () => {
+        const token = getShareToken()
+        const loggedIn = getLoggedInContext()
+
+        let baseUrl, authHeaders
+
+        if (token) {
+            baseUrl = `${window.location.origin}/public.php/dav/files/${token}`
+            authHeaders = { 'Authorization': 'Basic ' + btoa(`${token}:`) }
+        } else if (loggedIn) {
+            const cleanDir = loggedIn.dir === '/' ? '' : loggedIn.dir
+            baseUrl = `${window.location.origin}/remote.php/dav/files/${loggedIn.uid}${cleanDir}`
+            authHeaders = { 'requesttoken': OC.requestToken }
+        } else {
+            statusText.textContent = 'Fehler: Kein gültiger Kontext gefunden.'
+            statusText.style.color = 'red'
+            return
+        }
+
+        const total = fileInput.files.length
+        let uploaded = 0
+        let failed = 0
+
+        for (const file of fileInput.files) {
+            statusText.style.color = '#000'
+            statusText.textContent = `Lade hoch: ${file.name} (${uploaded + failed + 1}/${total})`
+
+            const url = `${baseUrl}/${encodeURIComponent(file.name)}`
+            try {
+                const res = await fetch(url, {
+                    method: 'PUT',
+                    headers: authHeaders,
+                    body: file
+                })
+                if (res.ok) {
+                    uploaded++
+                } else {
+                    failed++
+                    console.error('Upload fehlgeschlagen:', file.name, res.status)
+                }
+            } catch (e) {
+                failed++
+                console.error('Upload-Fehler:', file.name, e)
+            }
+        }
+
+        if (failed === 0) {
+            statusText.textContent = `Fertig! ${uploaded} von ${total} Datei(en) hochgeladen.`
+        } else {
+            statusText.textContent = `${uploaded} von ${total} hochgeladen, ${failed} fehlgeschlagen.`
+            statusText.style.color = 'red'
+        }
+
+        if (uploaded > 0) {
+            if (loggedIn && window.OCA && window.OCA.Files && window.OCA.Files.App) {
+                try {
+                    window.OCA.Files.App.fileList.reload()
+                } catch (e) {
+                    statusText.textContent += ' (Bitte Seite neu laden, um Ergebnis zu sehen.)'
+                }
+            } else if (token) {
+                statusText.textContent += ' Bitte Seite neu laden, um das Ergebnis zu sehen.'
+            }
+        }
+    }
+
+    container.appendChild(uploadBtn)
+    container.appendChild(fileInput)
+    container.appendChild(statusText)
+    document.body.appendChild(container)
+})()

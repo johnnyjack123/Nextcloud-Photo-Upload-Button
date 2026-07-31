@@ -1,0 +1,30 @@
+{
+  "name": "eventupload",
+  "description": "Foto-Upload-Eintrag im nativen Nextcloud-Menü (Files + öffentliche Shares)",
+  "version": "2.0.2",
+  "private": true,
+  "scripts": {
+    "build": "webpack --config webpack.config.js",
+    "watch": "webpack --config webpack.config.js --watch"
+  },
+  "dependencies": {
+    "@nextcloud/files": "4.0.0",
+    "@nextcloud/upload": "^1.11.1"
+  },
+  "devDependencies": {
+    "buffer": "^6.0.3",
+    "crypto-browserify": "^3.12.1",
+    "css-loader": "^6.11.0",
+    "path-browserify": "^1.0.1",
+    "process": "^0.11.10",
+    "stream-browserify": "^3.0.0",
+    "style-loader": "^3.3.4",
+    "vue": "2.7.16",
+    "webpack": "^5.108.3",
+    "webpack-cli": "^5.1.4"
+  },
+  "comments": {
+    "pinning": "@nextcloud/files is PINNED to 4.0.0 on purpose: it registers into the window-scoped registry window._nc_files_scope.v4_0 that Nextcloud 33 also uses. A different major/minor could use a different scope and the menu entry would NOT appear. Re-check this scope key when upgrading Nextcloud.",
+    "vue": "vue 2.7 is only needed because @nextcloud/upload@1.x bundles precompiled Vue-2 components (conflict/filename dialogs). It is resolved to the runtime-only build in webpack.config.js."
+  }
+}
