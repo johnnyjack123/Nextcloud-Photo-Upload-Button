@@ -1,12 +1,12 @@
 <?xml version="1.0"?>
 <info>
-    <id>eventupload</id>
-    <name>Event Upload</name>
-    <summary>Foto-Upload fuer Events</summary>
+    <id>photoupload</id>
+    <name>PhotoUpload</name>
+    <summary>Poto-Upload button</summary>
     <version>2.0.2</version>
     <licence>agpl</licence>
-    <author>joni</author>
-    <namespace>EventUpload</namespace>
+    <author>johnnyjack123</author>
+    <namespace>PhotoUpload</namespace>
     <category>files</category>
     <dependencies>
         <nextcloud min-version="31" max-version="33"/>
