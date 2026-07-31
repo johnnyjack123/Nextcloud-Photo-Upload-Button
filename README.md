@@ -22,6 +22,16 @@ On Android, uploading photos through the Nextcloud web interface usually forces 
 
 This app is not yet published on the official Nextcloud App Store. You can install it manually:
 
+### Easy installation
+1. Download the latest release in this repo & extract it.
+
+2. Make sure you place the extracted folder in the /apps folder of you Nextcloud instance. 
+
+3. Make sure the name of the folders is `photoupload`
+
+4. Carry on with step 3. and 5. [here](#Build-by-yourself)
+
+### Build by yourself
 1. Clone or download this repository into your Nextcloud `apps` directory:
    ```bash
    cd /path/to/nextcloud/apps
@@ -30,25 +40,25 @@ This app is not yet published on the official Nextcloud App Store. You can insta
 
 2. (Optional) If you modified the frontend source and need to rebuild the JS assets:
    ```bash
-   cd eventupload
+   cd photoupload
    npm install
    npm run build
    ```
 
 3. Make sure the app files are readable by your web server user (e.g. `www-data`):
    ```bash
-   sudo chown -R www-data:www-data /path/to/nextcloud/apps/eventupload
+   sudo chown -R www-data:www-data /path/to/nextcloud/apps/photoupload
    ```
 
 4. Enable the app via the Nextcloud command line tool `occ`:
    ```bash
-   sudo -u www-data php occ app:enable eventupload
+   sudo -u www-data php occ app:enable photoupload
    ```
 
 5. Alternatively, enable it through the web UI:
    - Log in as an admin
    - Go to your profile icon → **+ Apps**
-   - Find **EventUpload** under "Disabled apps" and click **Enable**
+   - Find **PhotoUpload** under "Disabled apps" and click **Enable**
 
 ## Usage
 
