@@ -8,6 +8,9 @@
  * the menu context, so uploads always land in the folder the user is viewing –
  * including sub-folders of a share.
  */
+
+console.log('PhotoUpload script loaded')
+
 import {
 	addNewFileMenuEntry,
 	NewMenuEntryCategory,

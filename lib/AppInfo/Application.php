@@ -1,5 +1,5 @@
 <?php
-namespace OCA\EventUpload\AppInfo;
+namespace OCA\PhotoUpload\AppInfo;
 
 use OCA\Files\Event\LoadAdditionalScriptsEvent;
 use OCA\Files_Sharing\Event\BeforeTemplateRenderedEvent as ShareBeforeTemplateRenderedEvent;
@@ -11,7 +11,7 @@ use OCP\EventDispatcher\IEventDispatcher;
 use OCP\Util;
 
 class Application extends App implements IBootstrap {
-    public const APP_ID = 'eventupload';
+    public const APP_ID = 'photoupload';
 
     public function __construct() {
         parent::__construct(self::APP_ID);
@@ -23,7 +23,7 @@ class Application extends App implements IBootstrap {
         $context->injectFn(function (IEventDispatcher $dispatcher): void {
             // Logged-in Files app: the canonical hook for injecting extra scripts.
             $dispatcher->addListener(LoadAdditionalScriptsEvent::class, function (): void {
-                Util::addScript(self::APP_ID, 'eventupload-main');
+                Util::addScript(self::APP_ID, 'photoupload-main');
             });
 
             // Public share pages: the content page dispatches this event explicitly
@@ -37,7 +37,7 @@ class Application extends App implements IBootstrap {
                     if ($event->getScope() === ShareBeforeTemplateRenderedEvent::SCOPE_PUBLIC_SHARE_AUTH) {
                         return;
                     }
-                    Util::addScript(self::APP_ID, 'eventupload-main');
+                    Util::addScript(self::APP_ID, 'photoupload-main');
                 }
             );
         });
